@@ -1,0 +1,49 @@
+{
+  "type": "payment",
+  "version": 1,
+  "external": true,
+  "initialState": "requires_action",
+  "states": ["requires_action", "processing", "succeeded", "failed"],
+  "actions": {
+    "create": {
+      "payload": {
+        "type": "object",
+        "required": ["amount", "currency"],
+        "properties": {
+          "amount": { "type": "integer" },
+          "currency": { "type": "string" }
+        }
+      }
+    }
+  },
+  "outcomes": {
+    "succeeded": {
+      "payload": {
+        "type": "object",
+        "required": ["paymentIntentId"],
+        "properties": {
+          "paymentIntentId": { "type": "string" }
+        }
+      },
+      "setsState": "succeeded"
+    },
+    "failed": {
+      "payload": {
+        "type": "object",
+        "required": ["paymentIntentId", "reason"],
+        "properties": {
+          "paymentIntentId": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      },
+      "setsState": "failed"
+    }
+  },
+  "transitions": [
+    {
+      "from": "requires_action",
+      "action": "create",
+      "to": "processing"
+    }
+  ]
+}

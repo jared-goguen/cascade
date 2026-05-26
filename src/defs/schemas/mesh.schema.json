@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MeshDefinition",
+  "type": "object",
+  "required": ["version", "wires"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "wires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "from", "to"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "from": {
+            "type": "object",
+            "required": ["type", "outcome"],
+            "additionalProperties": false,
+            "properties": {
+              "type":    { "type": "string", "minLength": 1 },
+              "outcome": { "type": "string", "minLength": 1 }
+            }
+          },
+          "to": {
+            "type": "object",
+            "required": ["action"],
+            "properties": {
+              "action":  { "type": "string", "minLength": 1 },
+              "payload": {},
+              "spawn": {
+                "type": "object",
+                "required": ["type"],
+                "additionalProperties": false,
+                "properties": { "type": { "type": "string", "minLength": 1 } }
+              },
+              "target": {
+                "oneOf": [
+                  { "type": "string", "enum": ["trigger", "self"] },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["byType", "scope"],
+                    "properties": {
+                      "byType": { "type": "string", "minLength": 1 },
+                      "scope":  { "type": "string", "enum": ["cascade"] }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["byInstanceId"],
+                    "properties": { "byInstanceId": { "type": "string", "minLength": 1 } }
+                  }
+                ]
+              }
+            },
+            "oneOf": [
+              { "required": ["spawn"], "not": { "required": ["target"] } },
+              { "required": ["target"], "not": { "required": ["spawn"] } }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

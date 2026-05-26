@@ -1,0 +1,50 @@
+{
+  "type": "subscription",
+  "version": 1,
+  "initialState": "pending",
+  "states": ["pending", "active", "canceled"],
+  "actions": {
+    "activate": {
+      "payload": {
+        "type": "object",
+        "required": ["customerId"],
+        "properties": {
+          "customerId": { "type": "string" }
+        }
+      }
+    },
+    "cancel": {
+      "payload": { "type": "object" }
+    }
+  },
+  "outcomes": {
+    "activated": {
+      "payload": {
+        "type": "object",
+        "required": ["customerId"],
+        "properties": {
+          "customerId": { "type": "string" }
+        }
+      }
+    },
+    "canceled": {
+      "payload": { "type": "object" }
+    }
+  },
+  "transitions": [
+    {
+      "from": "pending",
+      "action": "activate",
+      "to": "active",
+      "outcome": "activated",
+      "outcomePayload": {
+        "customerId": { "$from": "$.customerId" }
+      }
+    },
+    {
+      "from": "active",
+      "action": "cancel",
+      "to": "canceled"
+    }
+  ]
+}

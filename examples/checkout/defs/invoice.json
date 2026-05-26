@@ -1,0 +1,77 @@
+{
+  "type": "invoice",
+  "version": 1,
+  "initialState": "open",
+  "states": ["open", "finalized", "paid", "void"],
+  "actions": {
+    "finalize": {
+      "payload": {
+        "type": "object",
+        "required": ["amount", "currency"],
+        "properties": {
+          "amount": { "type": "integer" },
+          "currency": { "type": "string" }
+        }
+      }
+    },
+    "markPaid": {
+      "payload": {
+        "type": "object",
+        "required": ["paymentIntentId"],
+        "properties": {
+          "paymentIntentId": { "type": "string" }
+        }
+      }
+    },
+    "void": {
+      "payload": { "type": "object" }
+    }
+  },
+  "outcomes": {
+    "finalized": {
+      "payload": {
+        "type": "object",
+        "required": ["amount", "currency"],
+        "properties": {
+          "amount": { "type": "integer" },
+          "currency": { "type": "string" }
+        }
+      }
+    },
+    "paid": {
+      "payload": {
+        "type": "object",
+        "required": ["paymentIntentId"],
+        "properties": {
+          "paymentIntentId": { "type": "string" }
+        }
+      }
+    }
+  },
+  "transitions": [
+    {
+      "from": "open",
+      "action": "finalize",
+      "to": "finalized",
+      "outcome": "finalized",
+      "outcomePayload": {
+        "amount": { "$from": "$.amount" },
+        "currency": { "$from": "$.currency" }
+      }
+    },
+    {
+      "from": "finalized",
+      "action": "markPaid",
+      "to": "paid",
+      "outcome": "paid",
+      "outcomePayload": {
+        "paymentIntentId": { "$from": "$.paymentIntentId" }
+      }
+    },
+    {
+      "from": "open",
+      "action": "void",
+      "to": "void"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "wires": [
+    {
+      "id": "checkout-spawns-invoice",
+      "from": { "type": "checkout", "outcome": "invoiceRequested" },
+      "to": {
+        "spawn": { "type": "invoice" },
+        "action": "finalize",
+        "payload": {
+          "amount": { "$from": "$.amount" },
+          "currency": { "$from": "$.currency" }
+        }
+      }
+    },
+    {
+      "id": "invoice-finalized-spawns-payment",
+      "from": { "type": "invoice", "outcome": "finalized" },
+      "to": {
+        "spawn": { "type": "payment" },
+        "action": "create",
+        "payload": {
+          "amount": { "$from": "$.amount" },
+          "currency": { "$from": "$.currency" }
+        }
+      }
+    },
+    {
+      "id": "payment-succeeded-marks-invoice-paid",
+      "from": { "type": "payment", "outcome": "succeeded" },
+      "to": {
+        "target": "trigger",
+        "action": "markPaid",
+        "payload": {
+          "paymentIntentId": { "$from": "$.paymentIntentId" }
+        }
+      }
+    },
+    {
+      "id": "invoice-paid-notifies-checkout",
+      "from": { "type": "invoice", "outcome": "paid" },
+      "to": {
+        "target": "trigger",
+        "action": "recordPayment",
+        "payload": {
+          "invoiceInstanceId": { "$fromContext": "sourceInstanceId" }
+        }
+      }
+    },
+    {
+      "id": "checkout-completed-spawns-subscription",
+      "from": { "type": "checkout", "outcome": "completed" },
+      "to": {
+        "spawn": { "type": "subscription" },
+        "action": "activate",
+        "payload": {
+          "customerId": { "$from": "$.customerId" }
+        }
+      }
+    }
+  ]
+}

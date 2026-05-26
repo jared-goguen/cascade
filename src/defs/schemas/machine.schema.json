@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MachineDefinition",
+  "type": "object",
+  "required": ["type", "version", "initialState", "states", "actions", "outcomes", "transitions"],
+  "additionalProperties": false,
+  "properties": {
+    "type":         { "type": "string", "minLength": 1 },
+    "version":      { "type": "integer", "minimum": 1 },
+    "external":     { "type": "boolean" },
+    "initialState": { "type": "string", "minLength": 1 },
+    "states":       { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true },
+    "actions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["payload"],
+        "additionalProperties": false,
+        "properties": {
+          "payload": { "type": "object" }
+        }
+      }
+    },
+    "outcomes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["payload"],
+        "additionalProperties": false,
+        "properties": {
+          "payload":   { "type": "object" },
+          "setsState": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "action", "to"],
+        "additionalProperties": false,
+        "properties": {
+          "from":           { "type": "string", "minLength": 1 },
+          "action":         { "type": "string", "minLength": 1 },
+          "to":             { "type": "string", "minLength": 1 },
+          "outcome":        { "type": "string", "minLength": 1 },
+          "outcomePayload": {}
+        }
+      }
+    }
+  }
+}
